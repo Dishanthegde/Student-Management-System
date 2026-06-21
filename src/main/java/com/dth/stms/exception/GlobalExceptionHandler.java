@@ -1,0 +1,29 @@
+package com.dth.stms.exception;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.slf4j.Logger;
+import org.springframework.http.HttpStatus;
+
+@ControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(CsrfException.class)
+    public String csrfExceptionHandler(CsrfException ex, RedirectAttributes redirectAttributes){
+        log.warn("CSRF validation failed", ex.getMessage());
+        redirectAttributes.addFlashAttribute("message", "Session expired, pls login again");
+        return "redirect:/login";
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public String genericExceptionHandler(Exception ex){
+        log.warn("something went wrong", ex);
+        return "500";
+    }
+}
